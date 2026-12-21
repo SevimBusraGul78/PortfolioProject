@@ -3,12 +3,13 @@ using MyAcademy_PortfolioProject.Entites;
 
 namespace MyAcademy_PortfolioProject.Context
 {
-    public class PortfolioContext:DbContext
+    public class PortfolioContext : DbContext
     {
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        // Bağlantı cümlesi Program.cs içinde appsettings'ten ("DefaultConnection") okunur
+        public PortfolioContext(DbContextOptions<PortfolioContext> options) : base(options)
         {
-            optionsBuilder.UseSqlServer("Server=SEVIMBUSRA\\SQLEXPRESS;Database=PortfolioDb;Integrated Security=True;TrustServerCertificate=True;");
         }
+
         public DbSet<Experience> Experiences { get; set; }
         public DbSet<HeroSection> HeroSections { get; set; }
         public DbSet<HeroTitle> HeroTitles { get; set; }

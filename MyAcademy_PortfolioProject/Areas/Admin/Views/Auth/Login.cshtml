@@ -1,0 +1,111 @@
+@model MyAcademy_PortfolioProject.Areas.Admin.Models.LoginViewModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Girişi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #F7F6F2;
+            color: #2E312F;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: #FFFEFB;
+            border: 1px solid #E7E4DD;
+            border-radius: 18px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        }
+        .login-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: #EEF4EF;
+            color: #5A8C6A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+        h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: .25rem; }
+        .subtitle { color: #707772; font-size: .9rem; margin-bottom: 1.75rem; }
+        .form-label { font-size: .85rem; font-weight: 600; color: #2E312F; }
+        .form-control {
+            border-radius: 8px;
+            border-color: #E7E4DD;
+            padding: .65rem .85rem;
+        }
+        .form-control:focus {
+            border-color: #9BB7A2;
+            box-shadow: 0 0 0 3px rgba(155, 183, 162, .25);
+        }
+        .btn-login {
+            width: 100%;
+            background: #9BB7A2;
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            padding: .7rem;
+            border-radius: 8px;
+            margin-top: .5rem;
+        }
+        .btn-login:hover { background: #87A38F; color: #fff; }
+        .alert-login {
+            background: #FDF0F0;
+            border: 1px solid #F6D7D7;
+            color: #C98686;
+            border-radius: 8px;
+            font-size: .875rem;
+            padding: .65rem .85rem;
+        }
+        .alert-login ul { margin: 0; padding-left: 1rem; }
+        .alert-login.validation-summary-valid { display: none; }
+        .text-danger { font-size: .8rem; }
+    </style>
+</head>
+<body>
+    <main class="login-card">
+        <div class="login-icon"><i class="bi bi-shield-lock"></i></div>
+        <h1>Yönetim Paneli</h1>
+        <p class="subtitle">Devam etmek için giriş yapın.</p>
+
+        <form asp-area="Admin" asp-controller="Auth" asp-action="Login" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert-login mb-3"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+
+            <div class="mb-3">
+                <label asp-for="Username" class="form-label">Kullanıcı adı</label>
+                <input asp-for="Username" class="form-control" autocomplete="username" autofocus />
+                <span asp-validation-for="Username" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Şifre</label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-login">Giriş Yap</button>
+        </form>
+    </main>
+</body>
+</html>

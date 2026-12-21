@@ -24,4 +24,9 @@
     <Folder Include="Areas\Admin\Data\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Örnek dosya sadece şablon; sunucuya yüklenmez -->
+    <Content Update="appsettings.Production.example.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
 </Project>
