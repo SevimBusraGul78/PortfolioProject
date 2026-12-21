@@ -2,6 +2,9 @@
 @{
     var socialMedias = ViewBag.SocialMedias as List<MyAcademy_PortfolioProject.Entites.SocialMedia>
                        ?? new List<MyAcademy_PortfolioProject.Entites.SocialMedia>();
+    // WhatsApp numarası admin panelindeki telefon numarasından üretilir
+    var whatsAppNumber = MyAcademy_PortfolioProject.Helpers.PhoneHelper.ToWhatsAppNumber(Model.PhoneNumber);
+    var whatsAppText = Uri.EscapeDataString("Merhaba, portfolyo sitenizden ulaşıyorum.");
 }
 
 <section id="contact">
@@ -34,16 +37,19 @@
                         </a>
                     }
 
-                    @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                    @* Telefon numarası sayfada yazılı gösterilmez; sadece WhatsApp butonu için kullanılır *@
+                    @if (whatsAppNumber != null)
                     {
-                        <a href="tel:@Model.PhoneNumber.Replace(" ", "")" class="d-flex align-items-center gap-3 p-3 bg-white border rounded-3 shadow-sm text-decoration-none text-dark">
-                            <div class="skill-icon-box mb-0" style="width: 44px; height: 44px; background: var(--bg-secondary);">
-                                <i class="bi bi-telephone"></i>
+                        <a href="https://wa.me/@whatsAppNumber?text=@whatsAppText" target="_blank" rel="noopener noreferrer"
+                           class="d-flex align-items-center gap-3 p-3 bg-white border rounded-3 shadow-sm text-decoration-none text-dark">
+                            <div class="skill-icon-box mb-0" style="width: 44px; height: 44px; background: #E7F6EC; color: #1FA855;">
+                                <i class="bi bi-whatsapp"></i>
                             </div>
-                            <div>
-                                <div class="text-muted small">Telefon</div>
-                                <div class="fw-semibold">@Model.PhoneNumber</div>
+                            <div class="flex-grow-1">
+                                <div class="text-muted small">WhatsApp</div>
+                                <div class="fw-semibold">Bana WhatsApp'tan yaz</div>
                             </div>
+                            <i class="bi bi-arrow-up-right text-muted"></i>
                         </a>
                     }
 
@@ -81,6 +87,10 @@
             <div class="col-lg-7 ps-lg-5 reveal-on-scroll">
                 <div class="bg-white p-4 p-md-5 rounded-4 border shadow-sm">
                     <form id="dynamicContactForm" novalidate>
+                        <!-- Bot tuzağı: ziyaretçiler görmez, botlar doldurur -->
+                        <div style="position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden;" aria-hidden="true">
+                            <label>Web siteniz <input type="text" name="Website" tabindex="-1" autocomplete="off"></label>
+                        </div>
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label small fw-semibold">Adınız Soyadınız *</label>
@@ -146,7 +156,7 @@
                         if (el) el.textContent = result.errors[field];
                     }
                     feedback.className = 'mt-3 text-center small text-danger';
-                    feedback.textContent = 'Lütfen işaretli alanları kontrol edin.';
+                    feedback.textContent = result.message || 'Lütfen işaretli alanları kontrol edin.';
                 }
             })
             .catch(() => {

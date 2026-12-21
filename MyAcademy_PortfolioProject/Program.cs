@@ -29,16 +29,33 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.SlidingExpiration = true;
     });
 
-// Giriş denemelerini sınırla: aynı IP'den dakikada en fazla 5 deneme
+// İletişim formu mesajlarını e-posta ile bildirir (ayarlar: "Email" bölümü)
+builder.Services.AddSingleton<EmailNotifier>();
+
+// Kötüye kullanıma karşı istek sınırları (IP başına)
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.OnRejected = async (context, token) =>
     {
-        context.HttpContext.Response.ContentType = "text/plain; charset=utf-8";
-        await context.HttpContext.Response.WriteAsync(
+        var http = context.HttpContext;
+        if (http.Request.Path.StartsWithSegments("/Default/SendMessage"))
+        {
+            // İletişim formu JSON bekliyor
+            await http.Response.WriteAsJsonAsync(new
+            {
+                success = false,
+                message = "Kısa sürede çok fazla mesaj gönderildi. Lütfen biraz sonra tekrar deneyin."
+            }, token);
+            return;
+        }
+
+        http.Response.ContentType = "text/plain; charset=utf-8";
+        await http.Response.WriteAsync(
             "Çok fazla giriş denemesi yapıldı. Lütfen 1 dakika sonra tekrar deneyin.", token);
     };
+
+    // Admin girişi: dakikada en fazla 5 deneme
     options.AddPolicy("login", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -46,6 +63,16 @@ builder.Services.AddRateLimiter(options =>
             {
                 PermitLimit = 5,
                 Window = TimeSpan.FromMinutes(1)
+            }));
+
+    // İletişim formu: 10 dakikada en fazla 5 gönderim (hatalı denemeler dahil)
+    options.AddPolicy("contact", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(10)
             }));
 });
 
