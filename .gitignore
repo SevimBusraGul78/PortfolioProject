@@ -482,3 +482,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Canli ortam ayarlari (sifreler) - repoya girmez
+appsettings.Production.json
